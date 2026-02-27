@@ -71,8 +71,10 @@ const AuthPage = () => {
             if (response.ok) {
                 setRes({ message: result.message, type: "success" });
 
-                // token save
-                localStorage.setItem("token", result.token);
+                // redirect to chatroom
+                setTimeout(() => {
+                    window.location.href = "/chatroom";
+                }, 1000);
 
             } else {
                 setRes({ message: result.message, type: "error" });
