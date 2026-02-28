@@ -10,11 +10,12 @@ const chatSchema = new mongoose.Schema(
             type: Boolean,
             default: false,
         },
-
-        users: [{
-            type: mongoose.Schema.Types.ObjectId,
-            ref: "User",
-        }],
+        users: [
+            {
+                type: mongoose.Schema.Types.ObjectId,
+                ref: "User",
+            },
+        ],
         latestMessage: {
             type: mongoose.Schema.Types.ObjectId,
             ref: "Message",
@@ -23,6 +24,8 @@ const chatSchema = new mongoose.Schema(
             type: mongoose.Schema.Types.ObjectId,
             ref: "User",
         },
-        timestamps: true,
-    }
-)       
+    },
+    { timestamps: true }
+);
+
+export default mongoose.model('Chat', chatSchema);

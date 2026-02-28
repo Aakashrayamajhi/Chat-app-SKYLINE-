@@ -71,6 +71,11 @@ const AuthPage = () => {
             if (response.ok) {
                 setRes({ message: result.message, type: "success" });
 
+                // save user id for later socket registration
+                if (result.userId) {
+                    localStorage.setItem("userId", result.userId);
+                }
+
                 // redirect to chatroom
                 setTimeout(() => {
                     window.location.href = "/chatroom";
@@ -176,6 +181,19 @@ const AuthPage = () => {
                                 onChange={handleChange}
                                 className="w-full px-4 py-3 bg-white/20 rounded-xl"
                             />
+
+                            {/* Profile Picture Upload */}
+                            <div>
+                                <label className="block mb-2 text-sm">Profile Picture</label>
+                                <input
+                                    type="file"
+                                    name="pic"
+                                    accept="image/*"
+                                    value={data.pic}
+                                    onChange={handleChange}
+                                    className="w-full px-4 py-2 bg-white/20 rounded-xl"
+                                />
+                            </div>
 
                             <button
                                 type="submit"

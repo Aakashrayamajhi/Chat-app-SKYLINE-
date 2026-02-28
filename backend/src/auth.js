@@ -2,7 +2,6 @@ import express from 'express';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import usermodel from './model/usermodel.js';
-import cookies from 'cookie-parser';
 import dotenv from 'dotenv'
 dotenv.config();
 
@@ -57,8 +56,9 @@ authRouter.post('/login', async (req, res) => {
 
         const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: '1h' });
         res.cookie('token', token, { httpOnly: true });
+        res.cookie('user', JSON.stringify({ id: user._id, name: user.name, email: user.email, pic: user.pic }), { httpOnly: false });
 
-        res.json({ message: 'Login successful', token });
+        res.json({ message: 'Login successful', token, userId: user._id });
 
     } catch (error) {
 
