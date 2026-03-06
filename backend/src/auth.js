@@ -3,7 +3,7 @@ import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import usermodel from './model/usermodel.js';
 import dotenv from 'dotenv'
-dotenv.config();
+dotenv.config()
 
 const authRouter = express.Router();
 

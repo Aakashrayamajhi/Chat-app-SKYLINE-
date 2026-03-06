@@ -57,11 +57,14 @@ const Chat = ({ className }) => {
     // Listen for incoming messages from socket
     useEffect(() => {
         const handler = (data) => {
-            setMessages((prev) => [...prev, data]);
+            // Only add messages from other users, not from yourself
+            if (data.senderId !== currentUserId) {
+                setMessages((prev) => [...prev, data]);
+            }
         };
         socket.on("receivingmessage", handler);
         return () => socket.off("receivingmessage", handler);
-    }, []);
+    }, [currentUserId]);
 
     // Auto scroll to bottom
     useEffect(() => {
@@ -121,8 +124,8 @@ const Chat = ({ className }) => {
                         <div
                             className={`px-4 py-2 rounded-2xl max-w-xs shadow break-words
                                 ${data.senderId === currentUserId
-                                    ? "bg-purple-700 text-white"
-                                    : "bg-white text-gray-700"
+                                    ? "bg-blue-500 text-white"
+                                    : "bg-gray-300 text-gray-800"
                                 }`}
                         >
                             {data.msg}
