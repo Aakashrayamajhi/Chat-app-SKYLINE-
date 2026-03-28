@@ -1,11 +1,12 @@
 import express from "express";
 import http from "http";
 import { Server } from "socket.io";
-import Message from "./model/messagemodel.js";
+import { createTopics } from "./kafka/kafka.admin";
+import { connectProducer } from "./kafka/kafka.producer";
+import { connectConsumer } from "./kafka/kafka.consumer";
 
 const app = express();
-
-const server = http.createServer(app)
+const server = http.createServer(app);
 
 const io = new Server(server, {
     cors: {
@@ -14,7 +15,7 @@ const io = new Server(server, {
     }
 });
 
-// Map to store userId -> socketId
+
 const users = {};
 
 io.on("connection", (socket) => {
@@ -22,39 +23,19 @@ io.on("connection", (socket) => {
     console.log(`User Connected: ${socket.id}`);
 
     socket.on("register", (data) => {
-        console.log(`User registered: ${data.userId} with socket ${socket.id}`);
         users[data.userId] = socket.id;
+        console.log(`User registered: ${data.userId}`);
     });
 
+   
     socket.on("sendingmessage", async (data) => {
-        console.log("Message received on server:", data);
-        const { msg, to, senderId } = data;
-        
-        // Save message to database
-        try {
-            await Message.create({
-                sender: senderId,
-                receiver: to,
-                content: msg,
-            });
-            console.log(`Message saved to database`);
-        } catch (err) {
-            console.error("Error saving message:", err);
-        }
-        
-        // Send to recipient if online
-        const recipientSocketId = users[to];
-        
-        if (recipientSocketId) {
-            io.to(recipientSocketId).emit("receivingmessage", { msg, senderId });
-            console.log(`Message sent to ${to}`);
-        } else {
-            console.log(`User ${to} is not online`);
-        }
+        console.log(" Sending to Kafka:", data);
+        await sendMessageToKafka(data);
     });
 
     socket.on("disconnect", () => {
         console.log(`User Disconnected: ${socket.id}`);
+
         for (let userId in users) {
             if (users[userId] === socket.id) {
                 delete users[userId];
@@ -62,7 +43,19 @@ io.on("connection", (socket) => {
             }
         }
     });
+});
 
-})
+
+const start = async () => {
+    await createTopics(); // admin
+    await connectProducer(); // producer
+    await connectConsumer(io, users); // consumer
+
+    server.listen(3000, () => {
+        console.log(" Server running on port 3000");
+    });
+};
+
+start();
 
 export default server;
